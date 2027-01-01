@@ -1,0 +1,56 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python_host": "3.12.10",
+    "stack": "Docker Compose (PostgreSQL 16 + MinIO + Redis 7 + FastAPI + Nginx)"
+  },
+  "docker_transfer_benchmarks": [
+    {
+      "size_mib": 1,
+      "upload_total_ms": 165.28,
+      "download_total_ms": 34.65
+    },
+    {
+      "size_mib": 5,
+      "upload_total_ms": 171.69,
+      "download_total_ms": 55.71
+    },
+    {
+      "size_mib": 10,
+      "upload_total_ms": 187.18,
+      "download_total_ms": 73.89
+    },
+    {
+      "size_mib": 25,
+      "upload_total_ms": 245.48,
+      "download_total_ms": 142.15
+    },
+    {
+      "size_mib": 50,
+      "upload_total_ms": 376.34,
+      "download_total_ms": 262.69
+    }
+  ],
+  "docker_locust_benchmarks": [
+    {
+      "virtual_users": 10,
+      "runner": "locust-in-docker",
+      "exit_code": 0,
+      "requests": 239,
+      "failures": 0,
+      "rps": 16.53930167471626,
+      "avg_ms": 58.20384476569663,
+      "p95_ms": 63.0
+    },
+    {
+      "virtual_users": 100,
+      "runner": "locust-in-docker",
+      "exit_code": 0,
+      "requests": 909,
+      "failures": 0,
+      "rps": 62.87018361000438,
+      "avg_ms": 836.8742351650143,
+      "p95_ms": 3700.0
+    }
+  ]
+}

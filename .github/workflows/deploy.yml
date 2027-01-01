@@ -1,0 +1,39 @@
+name: ZeroVault Production Deploy (Manual Approval)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target AWS environment"
+        required: true
+        default: "production"
+        type: choice
+        options:
+          - staging
+          - production
+      apply_terraform:
+        description: "Run terraform apply (requires environment approval)"
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  deploy:
+    name: Approved AWS Deployment
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform Plan
+        working-directory: infrastructure/terraform
+        run: |
+          terraform init
+          terraform plan -out=tfplan
+      - name: Terraform Apply (Explicitly Approved)
+        if: inputs.apply_terraform == true
+        working-directory: infrastructure/terraform
+        run: terraform apply -auto-approve tfplan

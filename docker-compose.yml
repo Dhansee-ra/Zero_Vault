@@ -1,0 +1,110 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zerovault-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zerovault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zerovault_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-zerovault}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zerovault} -d ${POSTGRES_DB:-zerovault}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: zerovault-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: coollabsio/minio:latest
+    container_name: zerovault-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-zerovault_minio_admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-zerovault_minio_secret}
+      MINIO_API_CORS_ALLOW_ORIGIN: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zerovault-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-docker-secret-change-in-production-64-chars-minimum-0000}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-zerovault}:${POSTGRES_PASSWORD:-zerovault_dev_password}@postgres:5432/${POSTGRES_DB:-zerovault}
+      DATABASE_SYNC_URL: postgresql+psycopg://${POSTGRES_USER:-zerovault}:${POSTGRES_PASSWORD:-zerovault_dev_password}@postgres:5432/${POSTGRES_DB:-zerovault}
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_BACKEND: minio
+      S3_BUCKET_NAME: ${S3_BUCKET_NAME:-zerovault-encrypted-objects}
+      S3_ENDPOINT_URL: http://minio:9000
+      # Public URL signed so browser outside Docker network can PUT/GET directly
+      S3_PUBLIC_ENDPOINT_URL: http://localhost:9000
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-zerovault_minio_admin}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-zerovault_minio_secret}
+      BACKEND_CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000","http://127.0.0.1:5173"]'
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: lax
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000/api/v1
+        VITE_MAX_FILE_SIZE_BYTES: "52428800"
+    container_name: zerovault-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:

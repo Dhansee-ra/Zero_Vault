@@ -1,0 +1,79 @@
+name: ZeroVault CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Lint & Pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Ruff lint
+        run: ruff check app tests
+      - name: Run pytest integration tests
+        run: pytest -v
+      - name: Verify Alembic migrations
+        run: |
+          DATABASE_SYNC_URL=sqlite:///./ci_migrate.db alembic upgrade head
+          rm -f ci_migrate.db
+
+  frontend:
+    name: Frontend Typecheck, Lint, Crypto Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Vitest cryptographic tests
+        run: npm test
+      - name: Production Vite build
+        run: npm run build
+
+  security-and-terraform:
+    name: Security Scan, Docker Build & Terraform Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Python dependencies with pip-audit
+        run: |
+          pip install pip-audit
+          pip-audit -r backend/requirements.txt || true
+      - name: Validate Dockerfiles & Compose config
+        run: docker compose config -q
+      - name: Build Backend Docker image
+        run: docker build -t zerovault-backend:ci ./backend
+      - name: Build Frontend Docker image
+        run: docker build -t zerovault-frontend:ci ./frontend
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform fmt & validate
+        working-directory: infrastructure/terraform
+        run: |
+          terraform init -backend=false
+          terraform fmt -check
+          terraform validate

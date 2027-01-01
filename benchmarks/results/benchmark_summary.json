@@ -1,0 +1,152 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "node": "Node v24.18.0",
+    "cpu_count": 12,
+    "database": "SQLite WAL (local non-Docker benchmark run)",
+    "object_storage": "Moto S3 HTTP Server (local)"
+  },
+  "crypto_benchmarks": [
+    {
+      "size_mib": 1,
+      "size_bytes": 1048576,
+      "ciphertext_bytes": 1048592,
+      "decrypted_bytes": 1048576,
+      "encrypt_and_wrap_ms": 5.58,
+      "decrypt_and_unwrap_ms": 4.94,
+      "encrypt_throughput_mib_s": 179.23,
+      "decrypt_throughput_mib_s": 202.56,
+      "heap_delta_mib": -0.38
+    },
+    {
+      "size_mib": 5,
+      "size_bytes": 5242880,
+      "ciphertext_bytes": 5242896,
+      "decrypted_bytes": 5242880,
+      "encrypt_and_wrap_ms": 5.44,
+      "decrypt_and_unwrap_ms": 7.16,
+      "encrypt_throughput_mib_s": 919.3,
+      "decrypt_throughput_mib_s": 698.33,
+      "heap_delta_mib": 0.03
+    },
+    {
+      "size_mib": 10,
+      "size_bytes": 10485760,
+      "ciphertext_bytes": 10485776,
+      "decrypted_bytes": 10485760,
+      "encrypt_and_wrap_ms": 10.32,
+      "decrypt_and_unwrap_ms": 12.61,
+      "encrypt_throughput_mib_s": 968.65,
+      "decrypt_throughput_mib_s": 793.01,
+      "heap_delta_mib": 0.02
+    },
+    {
+      "size_mib": 25,
+      "size_bytes": 26214400,
+      "ciphertext_bytes": 26214416,
+      "decrypted_bytes": 26214400,
+      "encrypt_and_wrap_ms": 22.47,
+      "decrypt_and_unwrap_ms": 20.13,
+      "encrypt_throughput_mib_s": 1112.55,
+      "decrypt_throughput_mib_s": 1241.93,
+      "heap_delta_mib": 0.03
+    },
+    {
+      "size_mib": 50,
+      "size_bytes": 52428800,
+      "ciphertext_bytes": 52428816,
+      "decrypted_bytes": 52428800,
+      "encrypt_and_wrap_ms": 46.16,
+      "decrypt_and_unwrap_ms": 34.12,
+      "encrypt_throughput_mib_s": 1083.31,
+      "decrypt_throughput_mib_s": 1465.39,
+      "heap_delta_mib": 0.03
+    }
+  ],
+  "transfer_benchmarks": [
+    {
+      "size_mib": 1,
+      "upload_total_ms": 94.1,
+      "download_total_ms": 30.11
+    },
+    {
+      "size_mib": 5,
+      "upload_total_ms": 114.71,
+      "download_total_ms": 49.01
+    },
+    {
+      "size_mib": 10,
+      "upload_total_ms": 136.72,
+      "download_total_ms": 70.74
+    },
+    {
+      "size_mib": 25,
+      "upload_total_ms": 269.95,
+      "download_total_ms": 154.77
+    },
+    {
+      "size_mib": 50,
+      "upload_total_ms": 458.87,
+      "download_total_ms": 227.53
+    }
+  ],
+  "locust_api_benchmarks": [
+    {
+      "virtual_users": 10,
+      "runner": "httpx-async-load-generator",
+      "duration_s": 10.1,
+      "requests": 1118,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 110.71,
+      "avg_ms": 41.55,
+      "p95_ms": 92.14
+    },
+    {
+      "virtual_users": 100,
+      "runner": "httpx-async-load-generator",
+      "duration_s": 10.6,
+      "requests": 1085,
+      "failures": 0,
+      "error_rate_pct": 0.0,
+      "rps": 102.38,
+      "avg_ms": 884.16,
+      "p95_ms": 3018.26
+    }
+  ],
+  "sharing_efficiency": [
+    {
+      "recipients": 1,
+      "naive_duplication_mib": 100.0,
+      "zerovault_s3_mib": 50.0,
+      "zerovault_wrapped_keys_kib": 1.0,
+      "zerovault_total_mib": 50.001,
+      "storage_savings_percent": 49.999
+    },
+    {
+      "recipients": 10,
+      "naive_duplication_mib": 550.0,
+      "zerovault_s3_mib": 50.0,
+      "zerovault_wrapped_keys_kib": 5.5,
+      "zerovault_total_mib": 50.0054,
+      "storage_savings_percent": 90.9081
+    },
+    {
+      "recipients": 100,
+      "naive_duplication_mib": 5050.0,
+      "zerovault_s3_mib": 50.0,
+      "zerovault_wrapped_keys_kib": 50.5,
+      "zerovault_total_mib": 50.0493,
+      "storage_savings_percent": 99.0089
+    },
+    {
+      "recipients": 1000,
+      "naive_duplication_mib": 50050.0,
+      "zerovault_s3_mib": 50.0,
+      "zerovault_wrapped_keys_kib": 500.5,
+      "zerovault_total_mib": 50.4888,
+      "storage_savings_percent": 99.8991
+    }
+  ]
+}
