@@ -29,7 +29,6 @@ Standard cloud storage providers rely primarily on HTTPS (TLS in transit) and se
 - **Secure Zero-Knowledge Sharing**: Email recipient lookup, SHA-256 fingerprint display, local key pinning with unexpected key-change blocking, optional access expiration, permission history, and instant revocation.
 - **Tamper-Evident Audit Logging**: Append-only SHA-256 hash-chained audit trail with PostgreSQL advisory locking, chain integrity verification, and external checkpoint anchoring.
 - **Admin Security Console**: RBAC-protected metrics, failed login counts, audit chain checks, and a Zero-Knowledge Demonstration view proving admins cannot decrypt files or filenames.
-
 ---
 
 ## Technology Stack
